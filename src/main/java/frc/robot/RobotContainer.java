@@ -13,9 +13,7 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-
 import frc.robot.commands.DriveCommands;
-
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -23,6 +21,7 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.drive.ModuleIOTalonFXS;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIO;
@@ -42,7 +41,7 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Vision vision;
- 
+
   // Controllers
   private final CommandXboxController driveController = new CommandXboxController(0);
   private final CommandXboxController coDriveController = new CommandXboxController(1);
@@ -60,16 +59,19 @@ public class RobotContainer {
         drive =
             new Drive(
                 new GyroIOPigeon2(),
-                new ModuleIOTalonFX(TunerConstants.FrontLeft),
-                new ModuleIOTalonFX(TunerConstants.FrontRight),
-                new ModuleIOTalonFX(TunerConstants.BackLeft),
-                new ModuleIOTalonFX(TunerConstants.BackRight));
+                new ModuleIOTalonFXS(TunerConstants.FrontLeft),
+                new ModuleIOTalonFXS(TunerConstants.FrontRight),
+                new ModuleIOTalonFXS(TunerConstants.BackLeft),
+                new ModuleIOTalonFXS(TunerConstants.BackRight));
         vision =
             new Vision(
                 drive::addVisionMeasurement,
-                new VisionIOPhotonVision(VisionConstants.cameraBackName, VisionConstants.robotToCameraBack),
-                new VisionIOPhotonVision(VisionConstants.cameraLeftName, VisionConstants.robotToCameraLeft),
-                new VisionIOPhotonVision(VisionConstants.cameraRightName, VisionConstants.robotToCameraRight));
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraBackName, VisionConstants.robotToCameraBack),
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraLeftName, VisionConstants.robotToCameraLeft),
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraRightName, VisionConstants.robotToCameraRight));
 
         break;
 
@@ -88,10 +90,13 @@ public class RobotContainer {
                 new VisionIO() {},
                 new VisionIO() {},
                 new VisionIO() {});
-        Logger.recordOutput("Vision/Offsets/" + VisionConstants.cameraBackName, VisionConstants.robotToCameraBack);
-        Logger.recordOutput("Vision/Offsets/" + VisionConstants.cameraLeftName, VisionConstants.robotToCameraLeft);
         Logger.recordOutput(
-            "Vision/Offsets/" + VisionConstants.cameraRightName, VisionConstants.robotToCameraRight);
+            "Vision/Offsets/" + VisionConstants.cameraBackName, VisionConstants.robotToCameraBack);
+        Logger.recordOutput(
+            "Vision/Offsets/" + VisionConstants.cameraLeftName, VisionConstants.robotToCameraLeft);
+        Logger.recordOutput(
+            "Vision/Offsets/" + VisionConstants.cameraRightName,
+            VisionConstants.robotToCameraRight);
         // new Vision(
         //     drive::addVisionMeasurement,
         //     new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, drive::getPose),
@@ -114,15 +119,12 @@ public class RobotContainer {
                 new VisionIO() {},
                 new VisionIO() {});
 
-       
         break;
     }
-    
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices");
 
-   
     // Set up SysId routines
     autoChooser.addOption(
         "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
@@ -177,9 +179,8 @@ public class RobotContainer {
     //                         new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
     //                 drive)
     //             .ignoringDisable(true));
-   
-    }
-  
+
+  }
 
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
